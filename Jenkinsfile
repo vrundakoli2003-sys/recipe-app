@@ -47,17 +47,20 @@ pipeline {
         }
 
         stage('Start Minikube') {
-            steps {
-                sh '''
-                    if ! minikube status >/dev/null 2>&1; then
-                        minikube start --driver=docker --memory=2500mb --cpus=2
-                    fi
+    steps {
+        sh '''
+            if ! minikube status >/dev/null 2>&1; then
+                minikube start --driver=docker --memory=2500mb --cpus=2
+            fi
 
-                    kubectl config use-context minikube
-                    kubectl get nodes
-                '''
-            }
-        }
+            kubectl config use-context minikube
+
+            kubectl wait --for=condition=Ready node/minikube --timeout=180s
+
+            kubectl get nodes
+        '''
+    }
+}
 
         stage('Deploy to Kubernetes') {
             steps {
